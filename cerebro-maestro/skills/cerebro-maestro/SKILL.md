@@ -15,6 +15,10 @@ Manda sobre la auto-memoria de Claude Code y sobre cualquier suposicion.
 3. Lee las reglas en `permanent/` — aplican a todos los proyectos.
 4. Si el vault contradice el codigo o tu memoria, **gana el vault**; si el vault
    contradice la realidad del codigo, dilo en vez de asumir.
+5. Lee el `AGENTS.md` del repo (y `docs/` si existe): ahi estan los comandos y las
+   reglas que tocan codigo. Si el repo es propio y no tiene `AGENTS.md` util (falta o
+   solo trae el bloque autogenerado del framework), **ofrece** correr `/docs-init`;
+   no lo corras sin que el usuario diga que si.
 
 ## Estructura del vault
 

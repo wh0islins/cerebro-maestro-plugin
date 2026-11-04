@@ -1,5 +1,6 @@
 {
   "name": "cerebro-maestro-marketplace",
+  "description": "Cerebro Maestro: vault Obsidian como fuente unica de verdad, memoria persistente y kit de docs para agentes por repo.",
   "owner": {
     "name": "wh0islins"
   },

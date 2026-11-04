@@ -24,6 +24,8 @@ Es una **plantilla vacía**. No trae datos de nadie: tú lo llenas con lo tuyo.
   Menos alucinaciones, menos "invento un dato para que funcione".
 - **Memoria persistente ordenada.** Claude guarda hechos estables (decisiones,
   preferencias, contexto de negocio) que no viven en el código, sin duplicar.
+- **Cada repo se explica solo.** `/docs-init` le arma a cada proyecto su kit de docs
+  para agentes (`AGENTS.md` + `docs/`), según qué tipo de proyecto es, sin inventar datos.
 - **Portátil y compartible.** Es un plugin: se instala en un comando y funciona igual
   en cualquier equipo.
 
@@ -66,6 +68,7 @@ En Claude Code:
 | Componente | Qué hace |
 |---|---|
 | **Comando `/cerebro-init`** | Crea el vault (`permanent/`, `proyectos/_plantilla/`) y la regla en `~/.claude/CLAUDE.md`. |
+| **Comando `/docs-init`** | Arma o audita el kit de docs para agentes de un repo: `AGENTS.md`, `docs/ARCHITECTURE`, `SECURITY`, `TESTING`, `DESIGN_SYSTEM`, `PRD` y `.env.example`, según el tipo de proyecto. |
 | **Skill `cerebro-maestro`** | Le enseña a Claude a usar el vault como fuente de verdad y a mantener memoria persistente sin inventar datos. |
 
 ### Estructura que genera
@@ -79,6 +82,32 @@ Cerebro-Maestro/
     └── _plantilla/            # copia esto por cada proyecto nuevo
         └── _plantilla.md      # Pendientes primero → Contexto → Decisiones → Enlaces
 ```
+
+---
+
+## 📚 Kit de docs para agentes (`/docs-init`)
+
+Cursor, Codex y Claude Code trabajan mejor cuando el repo les dice qué es, cómo se corre
+y qué no se toca. `/docs-init` lee el repo y la nota del proyecto en tu vault, clasifica
+el proyecto y te propone **solo los docs que le sirven**:
+
+| Tipo de proyecto | Qué lleva |
+|---|---|
+| App en producción | base + ARCHITECTURE + SECURITY + TESTING (+ DESIGN_SYSTEM si tiene UI) |
+| Herramienta interna con acceso a datos o shell | base + SECURITY |
+| Proyecto nuevo | base + PRD + ARCHITECTURE |
+| Web estática, experimento | README + AGENTS.md corto |
+| Archivado | solo un aviso de ARCHIVADO |
+
+**Base** = `README.md` + `AGENTS.md` + `CLAUDE.md` (que solo dice `@AGENTS.md`) + `.env.example`.
+
+```
+/docs-init             # propone y, con tu ok, genera
+/docs-init audit       # solo lectura: qué falta, qué está desactualizado, llaves en el código
+```
+
+Reglas: nunca escribe valores de secretos, no pisa docs existentes (muestra el diff), no
+toca el vault y no hace commits. Lo que no sabe lo deja como `TODO`.
 
 ---
 
