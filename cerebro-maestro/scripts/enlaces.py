@@ -113,10 +113,15 @@ def resuelve(destino, nota_ruta, por_nombre, por_ruta):
     return any(k.endswith("/" + d) for k in por_ruta)  # Obsidian acepta ruta parcial
 
 
+def sin_codigo(texto):
+    """Quita bloques de código y código en línea: Obsidian no lee enlaces ahí."""
+    texto = re.sub(r"^(```|~~~).*?^\1", " ", texto, flags=re.S | re.M)
+    return re.sub(r"`[^`\n]*`", " ", texto)
+
+
 def limpiar_cuerpo(cuerpo):
     """Quita bloques de código, código en línea, enlaces y URLs para buscar menciones sueltas."""
-    cuerpo = re.sub(r"```.*?```", " ", cuerpo, flags=re.S)
-    cuerpo = re.sub(r"`[^`\n]*`", " ", cuerpo)
+    cuerpo = sin_codigo(cuerpo)
     cuerpo = WIKI.sub(" ", cuerpo)
     cuerpo = re.sub(r"\[[^\]]*\]\([^)]*\)", " ", cuerpo)
     cuerpo = re.sub(r"https?://\S+", " ", cuerpo)
@@ -127,7 +132,7 @@ def menciones(vault, nota):
     ruta_nota = os.path.relpath(os.path.abspath(nota), vault)
     texto = open(nota, encoding="utf-8").read()
     front, cuerpo = partir(texto)
-    ya = {m.group(2).split("|")[0].split("#")[0].strip().lower() for m in WIKI.finditer(texto)}
+    ya = {m.group(2).split("|")[0].split("#")[0].strip().lower() for m in WIKI.finditer(sin_codigo(texto))}
     limpio = limpiar_cuerpo(cuerpo)
     props = front  # las propiedades de texto plano (proyecto: x) también cuentan
     out = []
@@ -159,7 +164,7 @@ def verificar(vault, nota, por_nombre, por_ruta):
         if re.search(r"(:\s*|-\s+|\[\s*|,\s*)\[\[", l):
             problemas.append(f"línea {i}: wikilink sin comillas en propiedades → {l.strip()}")
     enlaces = 0
-    for m in WIKI.finditer(texto):
+    for m in WIKI.finditer(sin_codigo(texto)):
         enlaces += 1
         if not resuelve(m.group(2), ruta_nota, por_nombre, por_ruta):
             problemas.append(f"enlace roto: {m.group(0)}")
