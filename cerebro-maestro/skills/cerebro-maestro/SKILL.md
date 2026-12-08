@@ -30,6 +30,44 @@ Manda sobre la auto-memoria de Claude Code y sobre cualquier suposicion.
 │       └── <nombre>.md   # Pendientes primero, luego Contexto/Decisiones/Enlaces
 ```
 
+## Escribir notas en el vault
+
+Para el formato de Obsidian usa los skills del plugin (vienen de
+[kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), adaptados):
+
+| Qué vas a hacer | Skill / comando |
+|---|---|
+| Crear o editar una nota `.md` (wikilinks, propiedades, callouts, embeds) | `obsidian-markdown` |
+| Una vista que liste notas sola (tabla, tarjetas, kanban) | `obsidian-bases` |
+| Un mapa visual de un sistema o proyecto | `json-canvas` |
+| Conectar una nota nueva con lo que ya existe | `/enlazar <nota>` |
+
+### Lo que tomamos de la bóveda de kepano (y lo que no)
+
+kepano (CEO de Obsidian) organiza su bóveda con pocas carpetas y mucha propiedad: cada nota
+dice a qué **categoría** pertenece con un enlace (`categories: ["[[Projects]]"]`) y cada nota
+de categoría embebe una base que la lista sola. Su equivalente aquí:
+
+| kepano | Cerebro Maestro |
+|---|---|
+| `Categories/Projects.md` + `Projects.base` | `proyectos/<nombre>/<nombre>.md` (nota del proyecto) |
+| `Clippings/` (lo que guardas de la web) | la carpeta donde el vault guarde ideas o recortes, si la tiene |
+| `Templates/` | `templates/` del vault, si existe |
+| `References/`, `Notes/`, `Daily/` | no se replican: `permanent/` y los proyectos cubren lo que importa |
+
+Se adopta:
+- **Enlaces dentro de propiedades** (entre comillas) para que la pertenencia cuente en el grafo.
+- **Bases en vez de listas a mano** cuando una nota tiene que listar otras.
+- **Plantillas por tipo de nota** antes que estructura inventada.
+- **Primera mención enlazada** y fechas `AAAA-MM-DD`.
+
+No se adopta:
+- **Reorganizar carpetas** del vault a su esquema: la estructura `permanent/` + `proyectos/` manda.
+- **Enlaces a notas que no existen** (kepano los usa como "notas futuras"): aquí ensucian el
+  grafo. Solo si el usuario lo pide.
+- **Nombres en inglés** (`categories`, `status`): se usan los del vault.
+- El tema visual y los plugins de la bóveda: eso es gusto de cada uno.
+
 ## Memoria persistente (auto-memoria de Claude Code)
 
 Claude Code guarda hechos estables en archivos de memoria propios. Reglas:

@@ -26,6 +26,10 @@ Es una **plantilla vacía**. No trae datos de nadie: tú lo llenas con lo tuyo.
   preferencias, contexto de negocio) que no viven en el código, sin duplicar.
 - **Cada repo se explica solo.** `/docs-init` le arma a cada proyecto su kit de docs
   para agentes (`AGENTS.md` + `docs/`), según qué tipo de proyecto es, sin inventar datos.
+- **Notas bien hechas y conectadas.** Claude escribe con el formato real de Obsidian
+  (wikilinks, propiedades, bases, canvas) gracias a los skills de kepano, el CEO de
+  Obsidian, y `/enlazar` conecta cada nota nueva con los proyectos y reglas que ya tienes,
+  para que nada quede suelto en el grafo.
 - **Portátil y compartible.** Es un plugin: se instala en un comando y funciona igual
   en cualquier equipo.
 
@@ -69,7 +73,9 @@ En Claude Code:
 |---|---|
 | **Comando `/cerebro-init`** | Crea el vault (`permanent/`, `proyectos/_plantilla/`) y la regla en `~/.claude/CLAUDE.md`. |
 | **Comando `/docs-init`** | Arma o audita el kit de docs para agentes de un repo: `AGENTS.md`, `docs/ARCHITECTURE`, `SECURITY`, `TESTING`, `DESIGN_SYSTEM`, `PRD` y `.env.example`, según el tipo de proyecto. |
+| **Comando `/enlazar`** | Conecta una nota con los proyectos, reglas y conceptos que ya existen: enlaza la primera mención, agrega `relacionado:` y lista la nota en su proyecto. Te muestra el cambio antes de escribir y verifica que no queden enlaces rotos. |
 | **Skill `cerebro-maestro`** | Le enseña a Claude a usar el vault como fuente de verdad y a mantener memoria persistente sin inventar datos. |
+| **Skills `obsidian-markdown`, `obsidian-bases`, `json-canvas`** | El formato de Obsidian bien escrito (wikilinks, propiedades, callouts, embeds, vistas `.base`, lienzos `.canvas`). Vienen de [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) con una capa de reglas del Cerebro Maestro encima. |
 
 ### Estructura que genera
 
@@ -111,6 +117,28 @@ toca el vault y no hace commits. Lo que no sabe lo deja como `TODO`.
 
 ---
 
+## 🔗 Notas conectadas (`/enlazar`)
+
+Una nota sin enlaces es una isla: no aparece en el grafo de nadie y nadie la encuentra.
+
+```
+/enlazar proyectos/ideas/2026-12-07-mi-idea.md       # propone, muestra y, con tu ok, escribe
+/enlazar mi-idea ver                                  # solo mira qué enlazaría
+```
+
+Qué hace:
+1. Lee la nota y el catálogo del vault (proyectos, `permanent/`, el resto).
+2. Encuentra lo que la nota **menciona sin enlazar** y los conceptos que trata.
+3. Enlaza la primera mención, agrega `relacionado: ["[[...]]"]` y deja una línea en la nota
+   del proyecto para que la liste.
+4. Verifica con `scripts/enlaces.py verificar` que todos los enlaces resuelven.
+
+Solo enlaza a notas que **existen**: no crea notas fantasma en tu grafo. Para ver las notas
+relacionadas de cualquier nota, copia `templates/obsidian/relacionado.base` a tu vault y
+embébela con `![[relacionado.base]]`.
+
+---
+
 ## ⚠️ Nota
 
 Claude Code **no se dispara solo al abrir Obsidian**. El plugin actúa cuando abres una
@@ -122,3 +150,7 @@ plugin de Obsidian aparte; esto no lo cubre.
 ## 📄 Licencia
 
 MIT — úsalo, modifícalo y compártelo libremente.
+
+Los skills de Obsidian y la plantilla `relacionado.base` parten del trabajo de Steph Ango
+([kepano](https://github.com/kepano)), también MIT: ver
+[`THIRD_PARTY_NOTICES.md`](cerebro-maestro/THIRD_PARTY_NOTICES.md).
