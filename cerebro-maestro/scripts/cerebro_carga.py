@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""cerebro_mapa.py: escanea un vault Cerebro Maestro y genera la vista
+"""cerebro_carga.py: escanea un vault Cerebro Maestro y genera la vista
 "Second Brain" (un solo HTML local, sin servidor ni dependencias).
 
 El codigo decide, el modelo no: todo sale de reglas deterministas, asi que la
@@ -7,8 +7,8 @@ corrida gasta 0 tokens. El HTML lleva rutas, titulos, conteos y links; nunca el
 contenido de las notas.
 
 Uso:
-  python3 cerebro_mapa.py [--vault RUTA] [--repo RUTA] [--proyecto NOMBRE]
-                          [--limite 200] [--incluir-chats] [--out RUTA] [--json]
+  python3 cerebro_carga.py [--vault RUTA] [--repo RUTA] [--proyecto NOMBRE]
+                          [--limite 200] [--incluir-chats] [--out RUTA] [--json] [--no-open]
 """
 from __future__ import annotations
 
@@ -24,10 +24,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HOME = Path.home()
-PLANTILLA = Path(__file__).resolve().parent.parent / "templates" / "mapa" / "mapa.html"
+PLANTILLA = Path(__file__).resolve().parent.parent / "templates" / "carga" / "index.html"
 
 # Carpetas que no se escanean nunca (ruido o datos generados).
-SALTAR = {".obsidian", ".git", ".trash", ".cerebro", ".scripts", "node_modules", "graphify"}
+SALTAR = {".obsidian", ".git", ".trash", ".cerebro-maestro", ".scripts", "node_modules", "graphify"}
 GATE = 0.85          # similitud desde la que una regla se da por duplicada sin preguntar
 GATE_HUMANO = 0.60   # entre esto y GATE va a revision humana
 
@@ -480,7 +480,7 @@ def auditar(vault, nodos, aristas, rotos, textos, cola, limite):
     # 6. Posibles llaves en notas (solo ruta, nunca el valor)
     llaves = [n["ruta"] for n in nodos if n["llave"]]
     chk("Bool", "notas_con_posibles_claves", "sí" if llaves else "no", 1.0,
-        "Patrones de llave o token. El mapa nunca muestra el valor.", llaves, "alto" if llaves else "ok")
+        "Patrones de llave o token. La página nunca muestra el valor.", llaves, "alto" if llaves else "ok")
 
     return chequeos, pares
 
@@ -494,8 +494,9 @@ def main():
     ap.add_argument("--proyecto", help="nombre de la carpeta en proyectos/ (por defecto: se infiere del repo)")
     ap.add_argument("--limite", type=int, default=200, help="líneas máximas de un CLAUDE.md")
     ap.add_argument("--incluir-chats", action="store_true")
-    ap.add_argument("--out", help="HTML de salida (por defecto: <vault>/.cerebro/mapa.html)")
+    ap.add_argument("--out", help="HTML de salida (por defecto: <vault>/.cerebro-maestro/carga.html)")
     ap.add_argument("--json", action="store_true", help="imprime el resumen en JSON en vez de texto")
+    ap.add_argument("--no-open", action="store_true", help="no abre la página al terminar")
     a = ap.parse_args()
 
     vault = detectar_vault(a.vault)
@@ -541,7 +542,7 @@ def main():
         "revision_humana": [p for p in pares if p["destino"] == "human"][:60],
     }
 
-    out = Path(a.out).expanduser() if a.out else vault / ".cerebro" / "mapa.html"
+    out = Path(a.out).expanduser() if a.out else vault / ".cerebro-maestro" / "carga.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     html = leer(PLANTILLA)
     if "/*__DATOS__*/" not in html:
@@ -563,12 +564,21 @@ def main():
     if a.json:
         print(json.dumps(resumen, ensure_ascii=False, indent=2))
     else:
-        print(f"Mapa: {out}")
+        print(f"Página: {out}")
         print(f"{len(nodos)} notas · {len(aristas)} links · escaneo {ms} ms · tokens out 0")
         print(f"Proyecto: {proyecto or '(no hay nota para este repo)'}")
         for c in chequeos:
             print(f"  [{c['nivel']:>5}] {c['tipo']} {c['pregunta']} = {c['respuesta']} · {c['detalle']}"
                   + (f" ({len(c['items'])})" if c["items"] else ""))
+
+
+    if not a.no_open:
+        abrir = "open" if sys.platform == "darwin" else "xdg-open"
+        try:
+            import subprocess
+            subprocess.Popen([abrir, str(out)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
