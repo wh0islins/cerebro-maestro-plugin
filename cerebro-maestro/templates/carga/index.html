@@ -37,6 +37,19 @@ code{color:var(--amber)}
 .stats span b{color:var(--text);font-weight:500;margin-left:6px}
 .stats .z b{color:var(--amber)}
 
+/* ── resumen en palabras ── */
+.res{padding:12px 16px 14px;border-bottom:1px solid var(--line);background:#0c0907}
+.res p{margin:0 0 10px;color:var(--text);font-size:13px;max-width:980px}
+.res p b{color:var(--cream)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{border:1px solid var(--line2);padding:9px 11px;background:var(--panel)}
+.card h4{margin:0 0 4px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.card .v{font-size:18px;font-weight:700;color:var(--cream)}
+.card.alto .v{color:var(--alert)}.card.medio .v{color:var(--amber)}.card.ok .v{color:var(--ok)}
+.card .t{color:var(--text);margin-top:3px}
+.card .h{color:var(--dim);margin-top:5px;font-size:11px}
+.card .h::before{content:"→ ";color:var(--amber)}
+
 /* ── escenario ── */
 .stage{position:relative;flex:1 1 auto;min-height:52vh;overflow:hidden;border-bottom:1px solid var(--line)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -181,22 +194,23 @@ code{color:var(--amber)}
     <span id="subtxt">Grafo</span>
     <div class="stats" id="stats"></div>
   </div>
+  <section class="res" id="res" aria-label="Resumen"></section>
   <section class="stage" id="stage">
     <canvas id="cv-grafo" aria-label="Grafo de partículas del vault"></canvas>
     <canvas id="cv-capas" class="oculto" aria-label="Capas de carga de la sesión"></canvas>
     <div class="corner" id="corner"></div>
-    <div class="hint" id="hint">arrastra para girar · rueda para acercar · clic para inspeccionar</div>
+    <div class="hint" id="hint">cada punto es una nota · las líneas son sus [[links]] · arrastra para girar, rueda para acercar, clic para ver una nota</div>
     <div class="tip" id="tip"></div>
   </section>
   <div class="loader"><span class="l" id="loaderL">&gt; claude&nbsp;&nbsp;# nueva sesión<span class="caret"></span></span><span class="r" id="loaderR">LOADER</span></div>
   <section class="grid">
     <article class="p s"><div class="ph"><span>01 Sesión</span><span class="n" id="s-n">0 / 0</span></div><div class="pb log" id="log"></div></article>
-    <article class="p q"><div class="ph"><span>02 Load queue</span><span class="n" id="q-n"></span></div><div class="pb" id="queue"></div><div class="pf" id="q-f"></div></article>
+    <article class="p q"><div class="ph"><span>02 Qué se carga al abrir</span><span class="n" id="q-n"></span></div><div class="pb" id="queue"></div><div class="pf" id="q-f"></div></article>
     <article class="p i"><div class="ph"><span>03 Inspector</span><span class="n" id="i-n">—</span></div><div class="pb ins" id="ins"></div></article>
-    <article class="p x"><div class="ph"><span>04 Índice del grafo</span><span class="n" id="x-n"></span></div><div class="pb"><div class="idx"><svg id="clockSvg" viewBox="-50 -50 100 100" width="96" height="96" aria-hidden="true"></svg><div class="leg" id="leg"></div></div><input class="search" id="search" placeholder="buscar nota…" aria-label="Buscar nota"></div></article>
+    <article class="p x"><div class="ph"><span>04 Carpetas</span><span class="n" id="x-n"></span></div><div class="pb"><div class="idx"><svg id="clockSvg" viewBox="-50 -50 100 100" width="96" height="96" aria-hidden="true"></svg><div class="leg" id="leg"></div></div><input class="search" id="search" placeholder="buscar nota…" aria-label="Buscar nota"></div></article>
     <article class="p m"><div class="ph"><span id="m-t">05 CLAUDE.md / mapa</span><span class="n">líneas</span></div><div class="pb" id="secs"></div><div class="pf" id="m-f"></div></article>
     <article class="p a"><div class="ph"><span>06 Auditoría</span><span class="n" id="a-n"></span></div><div class="pb" id="audit"></div><div class="pf" id="a-f"></div></article>
-    <article class="p g"><div class="ph"><span>07 Gate</span><span class="n" id="g-n"></span></div><div class="pb" id="gate"></div><div class="pf" id="g-f"></div></article>
+    <article class="p g"><div class="ph"><span>07 Dudas para ti</span><span class="n" id="g-n"></span></div><div class="pb" id="gate"></div><div class="pf" id="g-f"></div></article>
   </section>
   <footer class="tick"><span class="k">código decide · el modelo no chatea</span><div class="run"><div id="ticker"></div></div><span>tokens out <b class="k">0</b></span></footer>
 </div>
@@ -339,6 +353,26 @@ function gate(){
       <div class="fr" title="${esc(p.frase_b)}">${esc(p.b)} · «${esc(p.frase_b)}»</div></div>`).join('')
     : '<div style="color:var(--dim)">Nada entre 0.60 y el umbral: no quedan dudas para un humano.</div>';
   $('#g-f').innerHTML=`≥ ${G.toFixed(2)} → code (${auto}) · &lt; ${G.toFixed(2)} → humano (${H.length})`;
+}
+
+// ───────── resumen en palabras ─────────
+function resumen(){
+  const A={};D.auditoria.forEach(c=>A[c.pregunta]=c);
+  const real=PASOS.filter(c=>!c.grupo), pesado=real.slice().sort((a,b)=>b.tokens-a.tokens)[0];
+  const pct=pesado&&cargaTotal?Math.round(pesado.tokens/cargaTotal*100):0;
+  const cards=[];
+  if(pesado)cards.push({n:pesado.limite&&pesado.lineas>pesado.limite?'alto':'ok',h:'Lo que lee Claude al abrir',v:fmt(cargaTotal)+' tokens',
+    t:`El más pesado es ${pesado.nombre}: ${pct}% de la carga (${fmt(pesado.lineas)} líneas${pesado.limite?', límite '+pesado.limite:''}).`,
+    a:pesado.limite&&pesado.lineas>pesado.limite?`Pasar lo viejo de ${pesado.nombre} a un log lo deja más liviano y Claude arranca más rápido.`:'Está bien de peso.'});
+  const rot=A.links_rotos;if(rot){const cnt={};rot.items.forEach(i=>{const m=i.split(' → ')[1];if(m)cnt[m]=(cnt[m]||0)+1;});
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>`${k} (${v})`).join(', ');
+    cards.push({n:rot.nivel,h:'Links rotos',v:fmt(rot.items.length),t:rot.items.length?`Apuntan a notas que no existen. Los que más se repiten: ${top}.`:'Todos los links llevan a una nota.',
+      a:rot.items.length?'Crear esas notas o cambiar el link por el nombre correcto.':'Nada que hacer.'});}
+  const k=A.notas_con_posibles_claves;if(k&&k.items.length)cards.push({n:'alto',h:'Posibles claves en notas',v:fmt(k.items.length),t:k.items.slice(0,2).join(', '),a:'Moverlas a Bitwarden. Los agentes leen esas notas.'});
+  const d=A.reglas_duplicadas;if(d&&d.items.length)cards.push({n:'medio',h:'Reglas repetidas',v:fmt(d.items.length),t:d.items[0].replace(/^[\d.]+ · /,''),a:'Dejar cada regla en un solo lugar para que no se contradigan.'});
+  const o=A.notas_huerfanas;if(o&&o.items.length)cards.push({n:o.nivel,h:'Notas sueltas',v:fmt(o.items.length),t:'Sin links que entren ni salgan: no aparecen en ningún camino.',a:'Enlazarlas a su proyecto (sirve /enlazar).'});
+  $('#res').innerHTML=`<p>Esto es <b>lo que Claude lee cada vez que abres una sesión</b> en <b>${esc(D.repo)}</b>, cuánto pesa y qué está mal en tu cerebro. Lo calcula un script: no gasta tokens. Abajo, cada punto es una nota del vault.</p>
+    <div class="cards">${cards.slice(0,4).map(c=>`<div class="card ${c.n}"><h4>${esc(c.h)}</h4><div class="v">${esc(c.v)}</div><div class="t">${esc(c.t)}</div><div class="h">${esc(c.a)}</div></div>`).join('')}</div>`;
 }
 
 function ticker(){
@@ -571,7 +605,7 @@ PASOS.forEach(c=>{if(c.nodo!=null)clave.add(c.nodo);});
 FF=getComputedStyle(document.body).fontFamily;
 if(document.fonts)document.fonts.ready.then(()=>{FF=getComputedStyle(document.body).fontFamily;});
 new ResizeObserver(size).observe($('#stage'));
-size();subtxt();stats();logReset();cola();inspector();indice();mapa();auditoria();gate();ticker();
+size();subtxt();stats();logReset();cola();inspector();indice();mapa();auditoria();gate();ticker();resumen();
 requestAnimationFrame(loop);
 if(location.hash.includes('capas'))document.querySelector('.tab[data-v=capas]').click();
 setTimeout(nuevaSesion,RAPIDO?0:600);
