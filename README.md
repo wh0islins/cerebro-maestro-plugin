@@ -30,6 +30,9 @@ Es una **plantilla vacía**. No trae datos de nadie: tú lo llenas con lo tuyo.
   (wikilinks, propiedades, bases, canvas) gracias a los skills de kepano, el CEO de
   Obsidian, y `/enlazar` conecta cada nota nueva con los proyectos y reglas que ya tienes,
   para que nada quede suelto en el grafo.
+- **Ves tu propio pensamiento.** `/cerebro-mapa` pinta cada nota como una partícula y
+  la reordena en rueda por semana o mes, clusters por proyecto, ribbon en el tiempo y
+  barras por tipo. Ves a qué proyecto se te va la cabeza y qué temas vuelven.
 - **Portátil y compartible.** Es un plugin: se instala en un comando y funciona igual
   en cualquier equipo.
 
@@ -74,6 +77,7 @@ En Claude Code:
 | **Comando `/cerebro-init`** | Crea el vault (`permanent/`, `proyectos/_plantilla/`) y la regla en `~/.claude/CLAUDE.md`. |
 | **Comando `/docs-init`** | Arma o audita el kit de docs para agentes de un repo: `AGENTS.md`, `docs/ARCHITECTURE`, `SECURITY`, `TESTING`, `DESIGN_SYSTEM`, `PRD` y `.env.example`, según el tipo de proyecto. |
 | **Comando `/enlazar`** | Conecta una nota con los proyectos, reglas y conceptos que ya existen: enlaza la primera mención, agrega `relacionado:` y lista la nota en su proyecto. Te muestra el cambio antes de escribir y verifica que no queden enlaces rotos. |
+| **Comando `/cerebro-mapa`** | Genera una página local con todo el vault como nube de partículas (un punto por nota) que se reordena en Wheel, Clusters, Ribbon, Barras y Grid. Clic en un punto abre la nota en Obsidian. |
 | **Skill `cerebro-maestro`** | Le enseña a Claude a usar el vault como fuente de verdad y a mantener memoria persistente sin inventar datos. |
 | **Skills `obsidian-markdown`, `obsidian-bases`, `json-canvas`** | El formato de Obsidian bien escrito (wikilinks, propiedades, callouts, embeds, vistas `.base`, lienzos `.canvas`). Vienen de [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) con una capa de reglas del Cerebro Maestro encima. |
 
@@ -136,6 +140,35 @@ Qué hace:
 Solo enlaza a notas que **existen**: no crea notas fantasma en tu grafo. Para ver las notas
 relacionadas de cualquier nota, copia `templates/obsidian/relacionado.base` a tu vault y
 embébela con `![[relacionado.base]]`.
+
+---
+
+## 🌌 Mapa de partículas (`/cerebro-mapa`)
+
+Cada nota del vault es un punto verde sobre negro. Un panel lateral cambia la forma y
+los ejes, y los puntos viajan con una transición animada:
+
+| Forma | Qué muestra |
+|---|---|
+| **Wheel** | Una cuña por semana o mes (también mes del año o día de la semana). Ves en qué semanas escribiste más. |
+| **Clusters** | Un bloque por proyecto, fuente, tipo, año o tag, con su conteo. ¿De qué hablas más? |
+| **Ribbon** | Una franja por proyecto con las notas en el tiempo. ¿Qué vuelve y cuándo? |
+| **Barras** | Una barra por tipo, fuente, proyecto, año o tag. |
+| **Grid** | Todas las notas en orden, por fecha o agrupadas. |
+
+- **Resaltar:** busca por título o tag, o elige un proyecto, tag o tipo. El resto se apaga.
+- **Fuentes:** prende o apaga carpetas (`chats`, `logs`, `proyectos`…).
+- **Clic en un punto** abre la nota en Obsidian. Las teclas `1`–`5` cambian la forma.
+
+```
+/cerebro-mapa                 # usa el vault del Cerebro Maestro
+/cerebro-mapa ~/Mi-Cerebro    # u otra ruta
+```
+
+Solo lee metadatos (título, carpeta, fecha, tipo, tags), nunca el cuerpo de las notas.
+Escribe `particulas.html` y `particulas.json` en `<vault>/.cerebro-maestro/` (carpeta
+oculta: Obsidian no la indexa) y la abre en el navegador. Es local, sin librerías ni
+red: Node 18+ y un navegador. Para actualizarla, vuelve a correr el comando.
 
 ---
 
