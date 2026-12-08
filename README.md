@@ -30,6 +30,10 @@ Es una **plantilla vacía**. No trae datos de nadie: tú lo llenas con lo tuyo.
   (wikilinks, propiedades, bases, canvas) gracias a los skills de kepano, el CEO de
   Obsidian, y `/enlazar` conecta cada nota nueva con los proyectos y reglas que ya tienes,
   para que nada quede suelto en el grafo.
+- **Ves qué carga Claude en cada sesión.** `/cerebro-carga` muestra, estilo centro de
+  mando, qué archivos entran al abrir una sesión y cuántos tokens pesan, y audita lo que
+  está mal: CLAUDE.md demasiado largos, notas huérfanas, links rotos, reglas repetidas y
+  notas con posibles claves. Todo lo decide el código: 0 tokens.
 - **Portátil y compartible.** Es un plugin: se instala en un comando y funciona igual
   en cualquier equipo.
 
@@ -74,6 +78,7 @@ En Claude Code:
 | **Comando `/cerebro-init`** | Crea el vault (`permanent/`, `proyectos/_plantilla/`) y la regla en `~/.claude/CLAUDE.md`. |
 | **Comando `/docs-init`** | Arma o audita el kit de docs para agentes de un repo: `AGENTS.md`, `docs/ARCHITECTURE`, `SECURITY`, `TESTING`, `DESIGN_SYSTEM`, `PRD` y `.env.example`, según el tipo de proyecto. |
 | **Comando `/enlazar`** | Conecta una nota con los proyectos, reglas y conceptos que ya existen: enlaza la primera mención, agrega `relacionado:` y lista la nota en su proyecto. Te muestra el cambio antes de escribir y verifica que no queden enlaces rotos. |
+| **Comando `/cerebro-carga`** | Vista "Second Brain": cola de carga de la sesión con líneas y tokens, grafo de partículas del vault, capas de carga y una auditoría tipada con gate 0.85 (lo dudoso va a revisión humana). |
 | **Skill `cerebro-maestro`** | Le enseña a Claude a usar el vault como fuente de verdad y a mantener memoria persistente sin inventar datos. |
 | **Skills `obsidian-markdown`, `obsidian-bases`, `json-canvas`** | El formato de Obsidian bien escrito (wikilinks, propiedades, callouts, embeds, vistas `.base`, lienzos `.canvas`). Vienen de [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) con una capa de reglas del Cerebro Maestro encima. |
 
@@ -136,6 +141,34 @@ Qué hace:
 Solo enlaza a notas que **existen**: no crea notas fantasma en tu grafo. Para ver las notas
 relacionadas de cualquier nota, copia `templates/obsidian/relacionado.base` a tu vault y
 embébela con `![[relacionado.base]]`.
+
+---
+
+## 🧠 Cómo se carga el cerebro (`/cerebro-carga`)
+
+Cada sesión de Claude Code arranca leyendo archivos: tu `CLAUDE.md` global, el del repo,
+la memoria, el `CLAUDE.md` del vault y la nota del proyecto. `/cerebro-carga` te muestra
+esa cola y lo que pesa, en una página oscura estilo centro de mando:
+
+| Panel | Qué muestra |
+|---|---|
+| **Grafo** | Cada nota es una partícula, agrupada por carpeta; los `[[links]]` son las líneas. Al iniciar, la sesión "carga" sus archivos y las señales viajan por el grafo. |
+| **Capas** | Las entradas (prompt, CLAUDE.md, memoria, nota del proyecto, `permanent/`, skills) convergiendo en `CLAUDE.md / LOADED`. |
+| **Load queue** | Cada archivo con sus líneas y tokens: *siempre* (Claude Code), *por regla* (Cerebro Maestro) y *a demanda*. |
+| **CLAUDE.md / mapa** | Las secciones de tu `CLAUDE.md` con lo que pesa cada una, contra el límite de líneas. |
+| **Auditoría** | Respuestas tipadas (`Bool`, `Score`): límite de líneas, carga por sesión, huérfanas, links rotos, reglas duplicadas y posibles claves. |
+| **Gate 0.85** | Reglas parecidas: desde 0.85 se dan por duplicadas; entre 0.60 y 0.85 van a revisión humana. |
+
+```
+/cerebro-carga                 # usa el vault del Cerebro Maestro y el repo actual
+/cerebro-carga ~/Mi-Cerebro    # u otra ruta
+```
+
+El patrón es **el código decide, el modelo no chatea**: todo sale de reglas del script,
+así que gasta 0 tokens. La página lleva rutas, títulos y conteos, nunca el cuerpo de las
+notas, y tapa cualquier clave. Escribe `<vault>/.cerebro-maestro/carga.html` y la abre.
+Necesita Python 3.9+ y un navegador (la fuente se baja de Google Fonts si hay red; si no,
+usa la monoespaciada del sistema).
 
 ---
 

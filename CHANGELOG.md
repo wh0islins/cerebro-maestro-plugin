@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 — 2026-12-07
+- Nuevo comando `/cerebro-carga`: vista "Second Brain" de cómo se carga el cerebro al
+  abrir una sesión. Cola de carga (siempre / por regla / a demanda) con líneas y tokens,
+  grafo 3D de partículas por carpeta, vista de capas, mapa del `CLAUDE.md` contra su
+  límite y auditoría tipada (límite de líneas, carga por sesión, huérfanas, links rotos,
+  reglas duplicadas con gate 0.85 y revisión humana, notas con posibles claves).
+- Script `cerebro-maestro/scripts/cerebro_carga.py` (Python, sin dependencias) y
+  plantilla `cerebro-maestro/templates/carga/index.html` (Canvas 2D). El HTML no lleva el
+  cuerpo de las notas y tapa claves.
+
 ## 1.2.0 — 2026-12-07
 - Skills `obsidian-markdown`, `obsidian-bases` y `json-canvas`, tomados de
   [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) (MIT) con una sección
