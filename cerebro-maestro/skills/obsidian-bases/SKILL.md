@@ -13,7 +13,7 @@ description: Crear y editar Obsidian Bases (archivos .base) con vistas, filtros,
   nota con `![[nombre.base]]` (así lo hace kepano en sus notas de categoría).
 - **Filtra por lo que el vault ya tiene**: carpeta (`file.inFolder("proyectos/ideas")`),
   propiedades existentes con sus nombres reales (`tipo == "idea"`, `estado`), o enlaces
-  (`file.hasLink(this.file)`). Revisa 2-3 notas antes de asumir que una propiedad existe.
+  (`file.hasLink(this)` = notas que enlazan a la que embebe la base). Revisa 2-3 notas antes de asumir que una propiedad existe.
 - **Nombres en el idioma del vault** en `displayName` y en las vistas.
 - **Dónde va el archivo:** junto a la nota que la usa (`proyectos/<x>/<x>.base`) o en
   `templates/bases/` si se reutiliza. No crees carpetas nuevas en la raíz sin preguntar.

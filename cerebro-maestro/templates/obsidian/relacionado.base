@@ -1,0 +1,42 @@
+# Notas relacionadas con la nota que la embebe (![[relacionado.base]]).
+# Adaptada de Related.base de kepano/kepano-obsidian (MIT, © Steph Ango).
+# Muestra: las notas que enlazan a esta, las que esta enlaza, y las que comparten
+# más de 2 enlaces con ella. Cópiala a tu vault (p. ej. templates/bases/).
+filters:
+  and:
+    - file.path != this.file.path
+formulas:
+  EnlacesEnComun: list(this.file.links).filter(list(file.links).containsAny(value)).unique()
+  CuantosEnComun: formula.EnlacesEnComun.length
+  Backlinks: file.backlinks.length
+  TagsEnComun: list(this.file.tags).filter(list(file.tags).containsAny(value)).unique().length
+properties:
+  file.name:
+    displayName: Nota
+  formula.EnlacesEnComun:
+    displayName: Enlaces en común
+  formula.CuantosEnComun:
+    displayName: Cuántos en común
+  formula.Backlinks:
+    displayName: Backlinks
+  formula.TagsEnComun:
+    displayName: Tags en común
+views:
+  - type: table
+    name: Relacionadas
+    filters:
+      or:
+        - formula.CuantosEnComun > 2
+        - file.hasLink(this)
+        - this.file.hasLink(file)
+    order:
+      - file.name
+      - formula.EnlacesEnComun
+    sort:
+      - property: formula.CuantosEnComun
+        direction: DESC
+      - property: formula.TagsEnComun
+        direction: DESC
+      - property: formula.Backlinks
+        direction: DESC
+    limit: 20
