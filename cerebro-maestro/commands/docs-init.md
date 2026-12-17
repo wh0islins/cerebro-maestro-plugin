@@ -42,7 +42,7 @@ Plantillas: `${CLAUDE_PLUGIN_ROOT}/templates/docs/`. Huecos:
    o `audit`.
 2. Vault: busca la ruta del bloque "Cerebro Maestro" en `~/.claude/CLAUDE.md`. Ubica la
    nota del repo: si la carpeta del proyecto tiene una nota con el nombre del repo
-   (ej. `proyectos/lcl/lcl-web.md`), esa; si no, la nota principal de la carpeta. Lee
+   (ej. `proyectos/mi-cliente/mi-cliente-web.md`), esa; si no, la nota principal de la carpeta. Lee
    Pendientes, Contexto, Decisiones, cualquier mapa del sistema y las reglas de
    `permanent/`. Si no hay vault o no hay nota, sigue solo con el repo y dilo.
 3. Si el repo es de un tercero (el remoto apunta a otro dueno y el usuario no es
