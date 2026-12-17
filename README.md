@@ -10,6 +10,16 @@ antes de trabajar.
 
 Es una **plantilla vacía**. No trae datos de nadie: tú lo llenas con lo tuyo.
 
+> **🇬🇧 In English** — Cerebro Maestro turns an Obsidian vault into the single source of truth
+> for your work and teaches Claude Code to read it before touching anything: each project's
+> *Pendientes* (to-dos) first, then your global rules in `permanent/`, and to keep a tidy
+> persistent memory without inventing facts. It ships `/cerebro-init` (sets up the vault),
+> `/docs-init` (an agent docs kit per repo: `AGENTS.md` + `docs/`), `/enlazar` (links a note to
+> what already exists), `/cerebro-carga` (what each session loads + a vault audit) and kepano's
+> Obsidian skills (markdown, bases, canvas). It's an empty template with no personal data.
+> The commands and notes are written in Spanish. Install:
+> `/plugin marketplace add wh0islins/cerebro-maestro-plugin` → `/plugin install cerebro-maestro` → `/cerebro-init`.
+
 ---
 
 ## ✨ Qué puedes lograr con esto
