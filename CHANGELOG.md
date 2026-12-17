@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-17
+- Archivo `LICENSE` (MIT): GitHub ya reconoce la licencia.
+- Resumen en inglés al inicio del README.
+- `/docs-init`: el ejemplo de nota usa un cliente genérico.
+
 ## 1.3.0 — 2026-12-07
 - Nuevo comando `/cerebro-carga`: vista "Second Brain" de cómo se carga el cerebro al
   abrir una sesión. Cola de carga (siempre / por regla / a demanda) con líneas y tokens,
